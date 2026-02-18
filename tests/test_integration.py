@@ -1,7 +1,7 @@
 # tests/test_integration.py
 import unittest
 import os
-from main import start_focus_session, update_focus_time_tool, send_focus_reminder, end_focus_session, log_session, show_summary
+from main import start_focus_session, update_focus_time_tool, send_focus_reminder, end_focus_session, log_session, show_summary, get_session_status, get_focus_stats
 import asyncio
 import csv
 
@@ -30,6 +30,27 @@ class TestIntegration(unittest.IsolatedAsyncioTestCase):
             rows = list(csv.reader(f))
             self.assertGreaterEqual(len(rows), 1)
             self.assertEqual(rows[-1][0], "משימת אינטגרציה")
+
+    async def test_status_and_stats_flow(self):
+        # Check status before session
+        res_before = await get_session_status()
+        self.assertEqual(res_before["status"], "INACTIVE")
+        
+        # Start session
+        await start_focus_session("סטטוס בדיקה", 1)
+        
+        # Check status during session
+        res_during = await get_session_status()
+        self.assertEqual(res_during["status"], "ACTIVE")
+        self.assertEqual(res_during["task"], "סטטוס בדיקה")
+        
+        # End session
+        await end_focus_session()
+        
+        # Get stats
+        stats = await get_focus_stats()
+        self.assertIn("total_sessions", stats)
+        self.assertGreaterEqual(stats["total_sessions"], 1)
 
     def tearDown(self):
         if os.path.exists(self.log_file):

@@ -1,0 +1,39 @@
+# tests/test_gui_advanced.py
+import unittest
+import tkinter as tk
+import main
+
+class TestGUIAdvanced(unittest.TestCase):
+    def setUp(self):
+        self.root = main.root
+        self.task_entry = main.task_entry
+        self.duration_entry = main.duration_entry
+        self.start_button = main.start_button
+        self.stop_button = main.stop_button
+        self.focus_label = main.focus_label
+        self.time_label = main.time_label
+        self.reminder_label = main.reminder_label
+
+    def test_start_and_stop_focus(self):
+        self.task_entry.delete(0, tk.END)
+        self.task_entry.insert(0, "GUI אינטגרציה")
+        self.duration_entry.delete(0, tk.END)
+        self.duration_entry.insert(0, "1")
+        main.start_focus()
+        self.assertEqual(self.start_button['state'], tk.DISABLED)
+        self.assertEqual(self.stop_button['state'], tk.NORMAL)
+        self.assertIn("פוקוס פעיל", self.focus_label['text'])
+        main.stop_focus()
+        self.assertEqual(self.start_button['state'], tk.NORMAL)
+        self.assertEqual(self.stop_button['state'], tk.DISABLED)
+        self.assertIn("הפוקוס הסתיים", self.focus_label['text'])
+
+    def test_reminder_label(self):
+        self.reminder_label.config(text="בדיקת תזכורת")
+        self.assertIn("בדיקת תזכורת", self.reminder_label['text'])
+
+    def tearDown(self):
+        pass
+
+if __name__ == '__main__':
+    unittest.main()
